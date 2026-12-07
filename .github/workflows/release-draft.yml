@@ -1,0 +1,66 @@
+name: Draft release
+
+on:
+  push:
+    tags:
+      - "v[0-9]+.[0-9]+.[0-9]+"
+
+permissions:
+  contents: read
+
+jobs:
+  on-release-branch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      # Releases are cut from main (the current major) and from the vN.x
+      # maintenance branches of the previous majors.
+      - name: Tagged commit must be on main or a vN.x branch
+        run: |
+          git fetch --no-tags origin \
+            '+refs/heads/main:refs/remotes/origin/main' \
+            '+refs/heads/v*.x:refs/remotes/origin/v*.x'
+          branch=$(git for-each-ref --format='%(refname:lstrip=3)' --contains "$GITHUB_SHA" refs/remotes/origin \
+            | grep -E '^(main|v[0-9]+\.x)$' | head -1 || true)
+          if [ -z "$branch" ]; then
+            echo "::error::tag $GITHUB_REF_NAME points to a commit that is not on main or a vN.x branch"
+            exit 1
+          fi
+          echo "Tagged commit is on $branch"
+
+  test:
+    needs: on-release-branch
+    uses: ./.github/workflows/jest.yml
+
+  build:
+    needs: on-release-branch
+    uses: ./.github/workflows/build_test.yml
+
+  draft:
+    needs: [test, build]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Create draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # The repository has no published release, so the generated notes start at
+          # the previous version tag, not at the last published release. Pre-release
+          # tags (vX.Y.Z-beta.N) are skipped.
+          previous=$(git describe --tags --abbrev=0 --match "v[0-9]*.[0-9]*.[0-9]*" --exclude "v*-*" "$GITHUB_SHA^" 2>/dev/null || true)
+          sed "s/vX\.Y\.Z/${GITHUB_REF_NAME}/g" .github/RELEASE_NOTES_TEMPLATE.md > "$RUNNER_TEMP/notes.md"
+          gh release create "$GITHUB_REF_NAME" \
+            --verify-tag --draft --generate-notes \
+            ${previous:+--notes-start-tag "$previous"} \
+            --notes-file "$RUNNER_TEMP/notes.md"
