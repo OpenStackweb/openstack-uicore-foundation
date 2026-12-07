@@ -418,13 +418,45 @@ describe('UploadInputV4', () => {
       api.respond('PUT', /bucket\.test/, () => api.networkError(), { times: 1 });
       const onUploadComplete = jest.fn();
       const { container } = render(<UploadInputV4 {...defaultProps} onUploadComplete={onUploadComplete} />);
-      select(container, fileOf('video.png', 2048, 'image/png'));
+      const file = fileOf('video.png', 2048, 'image/png');
+      select(container, file);
 
       await screen.findByTitle('Retry');
       act(() => { fireEvent.click(screen.getByTitle('Retry')); });
       await waitFor(() => expect(onUploadComplete).toHaveBeenCalledTimes(1));
+      expect(onUploadComplete.mock.calls[0][3]).toBe(file);
       expect(api.puts()).toHaveLength(2);
       expect(screen.getByText(/Complete/)).toBeInTheDocument();
+    });
+
+    test('fail, retry, fail again and dismiss report start, error, start, error, remove with the same File', async () => {
+      api.respond('PUT', /bucket\.test/, () => api.networkError());
+      const calls = [];
+      const track = (name, fileArg) => jest.fn((...args) => calls.push([name, args[fileArg]]));
+      const onUploadStart = track('onUploadStart', 0);
+      const onError = track('onError', 3);
+      const onRemove = track('onRemove', 0);
+      const onUploadComplete = track('onUploadComplete', 3);
+      const { container } = render(
+        <UploadInputV4
+          {...defaultProps}
+          onUploadStart={onUploadStart}
+          onError={onError}
+          onRemove={onRemove}
+          onUploadComplete={onUploadComplete}
+        />
+      );
+      const file = fileOf('video.png', 2048, 'image/png');
+      select(container, file);
+
+      await waitFor(() => expect(onError).toHaveBeenCalledTimes(1));
+      act(() => { fireEvent.click(screen.getByTitle('Retry')); });
+      await waitFor(() => expect(onError).toHaveBeenCalledTimes(2));
+      act(() => { fireEvent.click(screen.getByRole('button', { name: 'Dismiss video.png' })); });
+
+      expect(calls.map(([name]) => name)).toEqual(['onUploadStart', 'onError', 'onUploadStart', 'onError', 'onRemove']);
+      calls.forEach(([, fileArg]) => expect(fileArg).toBe(file));
+      expect(onUploadComplete).not.toHaveBeenCalled();
     });
 
     test('retry calls onUploadStart again, as V3 did', async () => {
