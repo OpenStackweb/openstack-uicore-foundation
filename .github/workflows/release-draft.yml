@@ -2,8 +2,11 @@ name: Draft release
 
 on:
   push:
+    # Release tags come as vX.Y.Z or X.Y.Z. Pre-release tags (vX.Y.Z-beta.N) match
+    # neither pattern.
     tags:
       - "v[0-9]+.[0-9]+.[0-9]+"
+      - "[0-9]+.[0-9]+.[0-9]+"
 
 permissions:
   contents: read
@@ -56,9 +59,12 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           # The repository has no published release, so the generated notes start at
-          # the previous version tag, not at the last published release. Pre-release
-          # tags (vX.Y.Z-beta.N) are skipped.
-          previous=$(git describe --tags --abbrev=0 --match "v[0-9]*.[0-9]*.[0-9]*" --exclude "v*-*" "$GITHUB_SHA^" 2>/dev/null || true)
+          # the previous version tag, not at the last published release. The previous
+          # tag can be in either form, vX.Y.Z or X.Y.Z; pre-release tags
+          # (vX.Y.Z-beta.N) are skipped.
+          previous=$(git describe --tags --abbrev=0 \
+            --match "v[0-9]*.[0-9]*.[0-9]*" --match "[0-9]*.[0-9]*.[0-9]*" \
+            --exclude "*-*" "$GITHUB_SHA^" 2>/dev/null || true)
           sed "s/vX\.Y\.Z/${GITHUB_REF_NAME}/g" .github/RELEASE_NOTES_TEMPLATE.md > "$RUNNER_TEMP/notes.md"
           gh release create "$GITHUB_REF_NAME" \
             --verify-tag --draft --generate-notes \

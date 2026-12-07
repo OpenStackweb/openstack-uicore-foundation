@@ -1,8 +1,8 @@
 <!--
-Patch record of a release. Pushing a tag vX.Y.Z on a commit of main or of a vN.x
-maintenance branch runs .github/workflows/release-draft.yml, which runs the tests and
-the build and creates the release as a draft with generated notes and this template,
-with vX.Y.Z replaced by the tag.
+Patch record of a release. Pushing a tag vX.Y.Z (or X.Y.Z, without the v) on a commit
+of main or of a vN.x maintenance branch runs .github/workflows/release-draft.yml, which
+runs the tests and the build and creates the release as a draft with generated notes
+and this template, with vX.Y.Z replaced by the tag.
 
 To create the draft by hand instead:
 
