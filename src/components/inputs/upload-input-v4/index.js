@@ -88,10 +88,11 @@ const resolveErrorMessage = (err) => {
  * `parallelChunkUploads` and `maxConcurrentChunks` are accepted and ignored: Uppy
  * retries each request on its own and limits concurrency across all files.
  *
- * Every File reported through `onUploadStart` is later reported once through
- * `onUploadComplete`, `onError(err, status, id, file)` or `onRemove(file)`, and a
- * retry starts it again. Dismissing its error row calls `onRemove`, so a parent can
- * track exactly which files are running or failed.
+ * Each attempt of a File reported through `onUploadStart` ends in
+ * `onUploadComplete(body, id, data, file)` or `onError(err, status, id, file)`, unless
+ * its row is deleted first, which reports `onRemove(file)`. Deleting a delivered row or
+ * dismissing an error row also reports `onRemove(file)`, and a retry reports
+ * `onUploadStart` again.
  */
 const UploadInputV4 = ({
   value = [],
@@ -200,7 +201,7 @@ const UploadInputV4 = ({
         : f
     )));
     const { onUploadComplete: callback, id: inputId, mediaType: type, value: current } = propsRef.current;
-    if (callback) callback(body, inputId, { media_type: type, media_upload: current });
+    if (callback) callback(body, inputId, { media_type: type, media_upload: current }, file.data);
   }, []);
 
   // Declared before the effect that creates Uppy so React tears it down first: on
