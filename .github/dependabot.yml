@@ -1,0 +1,165 @@
+# Dependabot version updates.
+#
+# Update pull requests are opened on the first day of each month, so they are ready
+# for the monthly patch cycle. Families of packages that are released together have a
+# group of their own (see groups below). The other minor and patch updates are grouped
+# into one pull request; any other update gets its own pull request.
+#
+# The npm ecosystem covers package.json and yarn.lock (Yarn 1). Updates target the
+# default branch (main, the current major); the vN.x maintenance branches get none.
+#
+# Commit messages and pull request titles start with "chore(deps)" or
+# "chore(deps-dev)", the conventional commit form the repository uses.
+#
+# Security alerts and security updates are repository settings. This file only
+# decides how the security update pull requests are grouped (the security group).
+version: 2
+updates:
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+    # Room for the family groups, the minor-and-patch group and the majors that
+    # get a pull request of their own.
+    open-pull-requests-limit: 10
+    # This package is published to npm, so Dependabot would treat it as a library
+    # and widen ranges (^29.7.0 -> >=29.7.0 <31.0.0). Updates only change the
+    # devDependencies and yarn.lock, the environment the library is built and tested
+    # with, so raise the version instead, as in an application.
+    versioning-strategy: increase
+    commit-message:
+      prefix: "chore"
+      include: "scope"
+    ignore:
+      # New majors of the packages that are also peerDependencies. Dependabot updates
+      # devDependencies only, never peerDependencies, so a major would leave the peer
+      # range behind; and a new peer major is a breaking change for the consuming
+      # apps, shipped in a new major of this library, not in a monthly patch.
+      # Keep this list in step with peerDependencies in package.json.
+      - { dependency-name: "@dnd-kit/*", update-types: ["version-update:semver-major"] }
+      - { dependency-name: "@emotion/*", update-types: ["version-update:semver-major"] }
+      - { dependency-name: "@googlemaps/markerclusterer", update-types: ["version-update:semver-major"] }
+      - { dependency-name: "@hello-pangea/dnd", update-types: ["version-update:semver-major"] }
+      - { dependency-name: "@mui/*", update-types: ["version-update:semver-major"] }
+      - { dependency-name: "@react-pdf/renderer", update-types: ["version-update:semver-major"] }
+      - { dependency-name: "@sentry/react", update-types: ["version-update:semver-major"] }
+      - { dependency-name: "@stripe/*", update-types: ["version-update:semver-major"] }
+      - { dependency-name: "@uppy/*", update-types: ["version-update:semver-major"] }
+      - { dependency-name: "@vis.gl/react-google-maps", update-types: ["version-update:semver-major"] }
+      - { dependency-name: "awesome-bootstrap-checkbox", update-types: ["version-update:semver-major"] }
+      - { dependency-name: "browser-tabs-lock", update-types: ["version-update:semver-major"] }
+      - { dependency-name: "crypto-js", update-types: ["version-update:semver-major"] }
+      - { dependency-name: "dropzone", update-types: ["version-update:semver-major"] }
+      - { dependency-name: "extend", update-types: ["version-update:semver-major"] }
+      - { dependency-name: "final-form", update-types: ["version-update:semver-major"] }
+      - { dependency-name: "font-awesome", update-types: ["version-update:semver-major"] }
+      - { dependency-name: "formik", update-types: ["version-update:semver-major"] }
+      - { dependency-name: "history", update-types: ["version-update:semver-major"] }
+      - { dependency-name: "i18n-react", update-types: ["version-update:semver-major"] }
+      - { dependency-name: "idtoken-verifier", update-types: ["version-update:semver-major"] }
+      - { dependency-name: "immutability-helper", update-types: ["version-update:semver-major"] }
+      - { dependency-name: "jodit-react", update-types: ["version-update:semver-major"] }
+      - { dependency-name: "js-cookie", update-types: ["version-update:semver-major"] }
+      - { dependency-name: "lodash", update-types: ["version-update:semver-major"] }
+      - { dependency-name: "moment", update-types: ["version-update:semver-major"] }
+      - { dependency-name: "moment-timezone", update-types: ["version-update:semver-major"] }
+      - { dependency-name: "react", update-types: ["version-update:semver-major"] }
+      - { dependency-name: "react-datetime", update-types: ["version-update:semver-major"] }
+      - { dependency-name: "react-dnd", update-types: ["version-update:semver-major"] }
+      - { dependency-name: "react-dnd-html5-backend", update-types: ["version-update:semver-major"] }
+      - { dependency-name: "react-dom", update-types: ["version-update:semver-major"] }
+      - { dependency-name: "react-dropzone", update-types: ["version-update:semver-major"] }
+      - { dependency-name: "react-final-form", update-types: ["version-update:semver-major"] }
+      - { dependency-name: "react-redux", update-types: ["version-update:semver-major"] }
+      - { dependency-name: "react-select", update-types: ["version-update:semver-major"] }
+      - { dependency-name: "react-star-ratings", update-types: ["version-update:semver-major"] }
+      - { dependency-name: "react-tooltip", update-types: ["version-update:semver-major"] }
+      - { dependency-name: "redux", update-types: ["version-update:semver-major"] }
+      - { dependency-name: "redux-persist", update-types: ["version-update:semver-major"] }
+      - { dependency-name: "redux-thunk", update-types: ["version-update:semver-major"] }
+      - { dependency-name: "spark-md5", update-types: ["version-update:semver-major"] }
+      - { dependency-name: "superagent", update-types: ["version-update:semver-major"] }
+      - { dependency-name: "sweetalert2", update-types: ["version-update:semver-major"] }
+      - { dependency-name: "urijs", update-types: ["version-update:semver-major"] }
+      - { dependency-name: "validator", update-types: ["version-update:semver-major"] }
+      - { dependency-name: "video.js", update-types: ["version-update:semver-major"] }
+    groups:
+      # Families of packages that are released together. A package goes to the first
+      # group it matches, so the families come before npm-minor-and-patch.
+      babel:
+        patterns:
+          - "@babel/*"
+          - "babel-loader"
+      jest:
+        patterns:
+          - "jest"
+          - "jest-environment-*"
+          - "babel-jest"
+      testing-library:
+        patterns:
+          - "@testing-library/*"
+      mui:
+        patterns:
+          - "@mui/*"
+          - "@emotion/*"
+      uppy:
+        patterns:
+          - "@uppy/*"
+      sentry:
+        patterns:
+          - "@sentry/*"
+      stripe:
+        patterns:
+          - "@stripe/*"
+      dnd-kit:
+        patterns:
+          - "@dnd-kit/*"
+      react-dnd:
+        patterns:
+          - "react-dnd"
+          - "react-dnd-*"
+      storybook:
+        patterns:
+          - "storybook"
+          - "@storybook/*"
+      webpack:
+        patterns:
+          - "webpack"
+          - "webpack-*"
+          - "*-webpack-plugin"
+          - "mini-css-extract-plugin"
+          - "*-loader"
+      npm-minor-and-patch:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
+      # Security updates of the packages outside the families, in one pull request.
+      # A family member still gets its own security pull request.
+      security:
+        applies-to: security-updates
+        patterns:
+          - "*"
+        exclude-patterns:
+          - "@babel/*"
+          - "babel-loader"
+          - "jest"
+          - "jest-environment-*"
+          - "babel-jest"
+          - "@testing-library/*"
+          - "@mui/*"
+          - "@emotion/*"
+          - "@uppy/*"
+          - "@sentry/*"
+          - "@stripe/*"
+          - "@dnd-kit/*"
+          - "react-dnd"
+          - "react-dnd-*"
+          - "storybook"
+          - "@storybook/*"
+          - "webpack"
+          - "webpack-*"
+          - "*-webpack-plugin"
+          - "mini-css-extract-plugin"
+          - "*-loader"
