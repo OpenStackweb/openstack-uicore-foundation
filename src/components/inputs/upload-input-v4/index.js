@@ -87,6 +87,12 @@ const resolveErrorMessage = (err) => {
  * (`${FILE_UPLOAD_API_BASE_URL}/api/v1/files`). Dropzone's `timeOut`,
  * `parallelChunkUploads` and `maxConcurrentChunks` are accepted and ignored: Uppy
  * retries each request on its own and limits concurrency across all files.
+ *
+ * Each attempt of a File reported through `onUploadStart` ends in
+ * `onUploadComplete(body, id, data, file)` or `onError(err, status, id, file)`, unless
+ * its row is deleted first, which reports `onRemove(file)`. Deleting a delivered row or
+ * dismissing an error row also reports `onRemove(file)`, and a retry reports
+ * `onUploadStart` again.
  */
 const UploadInputV4 = ({
   value = [],
@@ -195,7 +201,7 @@ const UploadInputV4 = ({
         : f
     )));
     const { onUploadComplete: callback, id: inputId, mediaType: type, value: current } = propsRef.current;
-    if (callback) callback(body, inputId, { media_type: type, media_upload: current });
+    if (callback) callback(body, inputId, { media_type: type, media_upload: current }, file.data);
   }, []);
 
   // Declared before the effect that creates Uppy so React tears it down first: on
@@ -221,7 +227,8 @@ const UploadInputV4 = ({
         { id: file.id, name: file.name, size: file.size, message: resolveErrorMessage(err) },
       ]);
       const { onError: callback, id: inputId } = propsRef.current;
-      if (callback) callback(err, err?.status, inputId);
+      // the File reported by onUploadStart, so a parent can tell which upload failed
+      if (callback) callback(err, err?.status, inputId, file.data);
     };
     const onFileRemoved = (file) => {
       // A delivered row stays until the parent confirms it through `value`.
@@ -322,10 +329,15 @@ const UploadInputV4 = ({
     if (onRemove) onRemove(uppyFile?.data ?? { name: file.name, size: file.size });
   }, [uppy, dropUploadingRow, onRemove]);
 
+  // A row rejected before Uppy took the file never reported onUploadStart, so it
+  // reports nothing here either.
   const handleDismissError = useCallback((file) => {
     setErrorFiles(prev => prev.filter(f => f.id !== file.id));
-    if (uppy?.getFile(file.id)) uppy.removeFile(file.id);
-  }, [uppy]);
+    const uppyFile = uppy?.getFile(file.id);
+    if (!uppyFile) return;
+    uppy.removeFile(file.id);
+    if (onRemove) onRemove(uppyFile.data);
+  }, [uppy, onRemove]);
 
   const handleRetryError = useCallback((file) => {
     setErrorFiles(prev => prev.filter(f => f.id !== file.id));
