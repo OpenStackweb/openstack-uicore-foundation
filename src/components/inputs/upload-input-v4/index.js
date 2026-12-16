@@ -372,7 +372,7 @@ const UploadInputV4 = ({
         <input
           ref={fileInputRef}
           type="file"
-          hidden
+          style={{ display: 'none' }}
           multiple={maxFiles !== 1}
           accept={allowedExt || undefined}
           onChange={(ev) => { handleFilesSelected(ev.target.files); ev.target.value = ''; }}
