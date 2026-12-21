@@ -129,6 +129,20 @@ describe('UploadInputV4', () => {
       rerender(<UploadInputV4 {...defaultProps} maxFiles={3} />);
       expect(fileInput(container)).toHaveAttribute('multiple');
     });
+
+    test('hides the native file input with an inline display none, so host stylesheets cannot reveal it', () => {
+      // Bootstrap 3 ships input[type=file]{display:block}, which beats the hidden attribute.
+      const bootstrapRule = document.createElement('style');
+      bootstrapRule.textContent = 'input[type=file]{display:block}';
+      document.head.appendChild(bootstrapRule);
+      try {
+        const { container } = render(<UploadInputV4 {...defaultProps} />);
+        expect(fileInput(container).style.display).toBe('none');
+        expect(window.getComputedStyle(fileInput(container)).display).toBe('none');
+      } finally {
+        bootstrapRule.remove();
+      }
+    });
   });
 
   describe('File Display', () => {
